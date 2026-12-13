@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Security Intelligence Platform</title>
+<style>
+:root{
+  --bg:#07090d; --panel:#0e1218; --panel2:#141a23; --line:#222b38;
+  --text:#d8dee9; --muted:#8693a5; --blue:#2f81f7; --blue-d:#1b5fc4;
+  --ok:#3fb68b; --warn:#e3b341; --high:#f0883e; --crit:#f85149;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5}
+body{min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:34px;height:34px;border-radius:8px;background:var(--blue);display:grid;place-items:center}
+.logo svg{width:20px;height:20px}
+h1{margin:0;font-size:1.05rem;font-weight:650;letter-spacing:.01em}
+.sub{color:var(--muted);font-size:.8rem}
+.conn{display:flex;align-items:center;gap:8px;font-size:.82rem;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}
+.dot.ok{background:var(--ok)} .dot.bad{background:var(--crit)}
+main{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:20px;padding:20px 24px;max-width:1280px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:14px}header{padding:12px 14px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.card h2{margin:0;font-size:.95rem;font-weight:650;padding:14px 18px;border-bottom:1px solid var(--line)}
+.body{padding:18px}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tab{flex:1;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:13px 8px;font:inherit;font-weight:600;cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{color:var(--text);border-bottom-color:var(--blue)}
+.tab:disabled{opacity:.55;cursor:not-allowed}
+label{display:block;font-size:.85rem;color:var(--muted);margin-bottom:6px}
+textarea,input[type=url]{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:11px 12px;font:inherit}
+textarea{min-height:190px;resize:vertical;font-family:var(--mono);font-size:.88rem}
+textarea:focus,input:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.hint{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.78rem;margin-top:6px}
+.err{color:var(--crit)}
+.btn{margin-top:16px;width:100%;background:var(--blue);color:#fff;border:0;border-radius:8px;padding:12px;font:inherit;font-weight:650;cursor:pointer}
+.btn:hover{background:var(--blue-d)}
+.btn:disabled{background:var(--panel2);color:var(--muted);cursor:not-allowed}
+.notice{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:var(--muted);font-size:.86rem}
+.hidden{display:none!important}
+.empty{padding:48px 24px;text-align:center;color:var(--muted)}
+.empty svg{width:42px;height:42px;opacity:.5;margin-bottom:10px}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.alert{margin:18px;padding:14px 16px;border:1px solid var(--crit);border-radius:8px;background:rgba(248,81,73,.08)}
+.alert b{display:block;margin-bottom:4px}
+.alert small{color:var(--muted);display:block;margin-top:6px}
+.verdict{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:18px;border-bottom:1px solid var(--line)}
+.badge{border-left:4px solid var(--c,var(--muted));background:var(--panel2);padding:8px 14px;border-radius:0 8px 8px 0}
+.badge span{display:block;font-size:.75rem;color:var(--muted)}
+.badge strong{font-size:1.2rem;color:var(--c,var(--text))}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;padding:18px;border-bottom:1px solid var(--line)}
+.meta div span{display:block;font-size:.75rem;color:var(--muted)}
+.meta div p{margin:2px 0 0;word-break:break-all;font-family:var(--mono);font-size:.82rem}
+.sec{padding:18px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h3{margin:0 0 8px;font-size:.9rem;color:var(--muted);font-weight:600}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+.report{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;max-height:520px;overflow:auto;font-size:.9rem}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cat{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.82rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mini{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:4px 10px;font:inherit;font-size:.78rem;cursor:pointer}
+.mini:hover{color:var(--text);border-color:var(--muted)}
+.drop{border:1.5px dashed var(--line);border-radius:10px;background:var(--bg);padding:26px 16px;text-align:center;color:var(--muted);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--blue);color:var(--text);background:var(--panel2)}
+.drop.off{opacity:.55;cursor:not-allowed}
+.drop svg{width:30px;height:30px;margin-bottom:6px}
+.drop b{color:var(--text);font-weight:600}
+.file{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
+.ext{background:var(--blue);color:#fff;border-radius:6px;padding:3px 8px;font-size:.75rem;font-weight:700}
+.fi{flex:1;min-width:0}
+.fi p{margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi span{font-size:.78rem;color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:2px;margin:12px auto 0;max-width:320px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.mini:disabled{opacity:.5;cursor:not-allowed}
+footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 20px 28px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <div>
+      <h1>AI Security Intelligence Platform</h1>
+      <div class="sub">Análisis de prompts, enlaces y documentos con inteligencia artificial</div>
+    </div>
+  </div>
+  <div class="conn" id="conn"><span class="dot" id="dot"></span><span id="connTxt">Sin analizar aún</span></div>
+</header>
+
+<main>
+  <section class="card" aria-label="Nuevo análisis">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="tab-PROMPT" aria-selected="true" data-tipo="PROMPT">Prompt</button>
+      <button class="tab" role="tab" id="tab-URL" aria-selected="false" data-tipo="URL">URL</button>
+      <button class="tab" role="tab" id="tab-ARCHIVO" aria-selected="false" data-tipo="ARCHIVO">Archivo</button>
+    </div>
+    <div class="body">
+      <div id="pane-PROMPT">
+        <label for="inPrompt">Texto, prompt o instrucciones a revisar</label>
+        <textarea id="inPrompt" maxlength="8000" placeholder="Pega aquí el prompt, la skill o las instrucciones que quieres analizar."></textarea>
+        <div class="hint"><span id="errPrompt" class="err"></span><span id="count">0 / 8000</span></div>
+      </div>
+      <div id="pane-URL" class="hidden">
+        <label for="inUrl">Enlace a analizar</label>
+        <input type="url" id="inUrl" placeholder="https://ejemplo.com" autocomplete="off" spellcheck="false">
+        <div class="hint"><span id="errUrl" class="err"></span><span>Solo http:// o https://</span></div>
+      </div>
+      <div id="pane-ARCHIVO" class="hidden">
+        <label id="lblFile">Documento a analizar (PDF o TXT, máximo 10 MB)</label>
+        <div class="drop" id="drop" role="button" tabindex="0" aria-labelledby="lblFile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+          <div><b>Arrastra un archivo aquí</b> o pulsa para seleccionarlo</div>
+        </div>
+        <input type="file" id="inFile" class="hidden" accept=".pdf,.txt,application/pdf,text/plain">
+        <div class="file hidden" id="fileChip">
+          <span class="ext" id="fExt"></span>
+          <div class="fi"><p id="fName"></p><span id="fSize"></span></div>
+          <button type="button" class="mini" id="fDel">Quitar</button>
+        </div>
+        <div class="hint"><span id="errFile" class="err"></span><span>Solo .pdf y .txt</span></div>
+      </div>
+      <button class="btn" id="go">Analizar</button>
+    </div>
+  </section>
+
+  <section class="card" aria-label="Resultado" aria-live="polite">
+    <h2>Resultado del análisis</h2>
+    <div id="out">
+      <div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/></svg>
+        <div>Elige un tipo de análisis, introduce el contenido y pulsa Analizar.</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Proyecto académico. El veredicto es generado por un modelo de IA y requiere revisión humana.</footer>
+
+<script>
+/* ===== CONFIGURACIÓN =====
+   Pega aquí la URL de producción del webhook, pasando por el túnel de Cloudflare.
+   Ejemplo: "https://nombre-aleatorio.trycloudflare.com/webhook/ruta-del-main-controller"
+   Usa la URL del webhook de PRODUCCIÓN (/webhook/...), no la de pruebas (/webhook-test/...). */
+const N8N_WEBHOOK_URL = "https://philosophy-shoppers-title-fishing.trycloudflare.com/webhook/prompt-analysis";
+const TIMEOUT_MS = 180000; // 3 minutos: el análisis con IA puede tardar
+
+const CAMPOS = ["id_analisis","fecha_hora","tipo_entrada","veredicto","nivel_riesgo","categorias",
+  "resumen_ejecutivo","informe_completo","modelo_ia","estado_revision","id_ejecucion",
+  "estado_validacion","errores_validacion"];
+const REQUERIDOS = ["id_analisis","veredicto","nivel_riesgo","resumen_ejecutivo","informe_completo"];
+
+const $ = id => document.getElementById(id);
+let tipo = "PROMPT", ocupado = false;
+
+/* ===== Pestañas ===== */
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  if (t.disabled || ocupado) return;
+  tipo = t.dataset.tipo;
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", String(x === t)));
+  ["PROMPT","URL","ARCHIVO"].forEach(k => $("pane-"+k).classList.toggle("hidden", k !== tipo));
+}));
+$("inPrompt").addEventListener("input", e => { $("count").textContent = e.target.value.length + " / 8000"; $("errPrompt").textContent = ""; });
+$("inUrl").addEventListener("input", () => $("errUrl").textContent = "");
+
+/* ===== Estado de conexión ===== */
+function estado(cls, txt){ $("dot").className = "dot " + cls; $("connTxt").textContent = txt; }
+
+/* ===== Archivo ===== */
+const MAX_BYTES = 10 * 1024 * 1024; // 10 MB (el servidor debe volver a validarlo)
+let archivo = null;
+const drop = $("drop"), inFile = $("inFile");
+const fmt = n => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(2) + " MB";
+const extDe = n => n.includes(".") ? n.split(".").pop().toLowerCase() : "";
+
+function validarArchivo(f){
+  const ext = extDe(f.name);
+  if (!["pdf","txt"].includes(ext)) return "Formato no admitido (" + (ext ? "." + ext : "sin extensión") + "). Solo se aceptan archivos PDF y TXT.";
+  const esperado = ext === "pdf" ? "application/pdf" : "text/plain";
+  if (f.type && f.type !== esperado) return "La extensión ." + ext + " no coincide con el tipo del archivo (" + f.type + ").";
+  if (f.size === 0) return "El archivo está vacío.";
+  if (f.size > MAX_BYTES) return "El archivo pesa " + fmt(f.size) + " y supera el límite de 10 MB.";
+  return "";
+}
+async function firmaValida(f){ // comprobación de contenido real, más allá de la extensión
+  const b = new Uint8Array(await f.slice(0, 1024).arrayBuffer());
+  if (extDe(f.name) === "pdf") {
+    const cab = Array.from(b, c => String.fromCharCode(c)).join("");
+    return cab.includes("%PDF-") ? "" : "El archivo no parece un PDF válido (su cabecera no coincide).";
+  }
+  return b.includes(0) ? "El archivo TXT contiene datos binarios; no parece texto plano." : "";
+}
+function elegir(lista){
+  if (ocupado || !lista || !lista.length) return;
+  $("errFile").textContent = "";
+  const f = lista[0], e = validarArchivo(f);
+  if (e){ $("errFile").textContent = e; return; }
+  archivo = f;
+  $("fExt").textContent = extDe(f.name).toUpperCase();
+  $("fName").textContent = f.name; $("fName").title = f.name;
+  $("fSize").textContent = fmt(f.size);
+  $("fileChip").classList.remove("hidden");
+  if (lista.length > 1) $("errFile").textContent = "Se analiza un archivo a la vez: se tomó el primero.";
+}
+function quitar(){
+  if (ocupado) return;
+  archivo = null; inFile.value = "";
+  $("fileChip").classList.add("hidden"); $("errFile").textContent = "";
+}
+drop.addEventListener("click", () => { if (!ocupado) inFile.click(); });
+drop.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); if (!ocupado) inFile.click(); } });
+inFile.addEventListener("change", () => { elegir(inFile.files); inFile.value = ""; });
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); if (!ocupado) drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => elegir(e.dataTransfer.files));
+["dragover","drop"].forEach(ev => window.addEventListener(ev, e => e.preventDefault())); // evita que el navegador abra el archivo
+$("fDel").addEventListener("click", quitar);
+
+function bloquear(b){
+  ocupado = b; $("go").disabled = b; $("fDel").disabled = b;
+  drop.classList.toggle("off", b);
+  $("go").textContent = b ? "Analizando..." : "Analizar";
+}
+
+/* ===== Validación de la entrada ===== */
+function leerEntrada(){
+  if (tipo === "ARCHIVO"){
+    if (!archivo){ $("errFile").textContent = "Selecciona un archivo PDF o TXT antes de analizar."; return null; }
+    const e = validarArchivo(archivo);
+    if (e){ $("errFile").textContent = e; return null; }
+    return archivo;
+  }
+  if (tipo === "PROMPT"){
+    const v = $("inPrompt").value.trim();
+    if (v.length < 5){ $("errPrompt").textContent = "Escribe al menos 5 caracteres."; return null; }
+    return v;
+  }
+  const v = $("inUrl").value.trim();
+  try {
+    const u = new URL(v);
+    if (!["http:","https:"].includes(u.protocol)) throw 0;
+    return u.href;
+  } catch { $("errUrl").textContent = "Introduce un enlace válido que empiece por http:// o https://"; return null; }
+}
+
+/* ===== Envío a n8n ===== */
+class ErrApp extends Error { constructor(m, d){ super(m); this.detalle = d; } }
+
+function enviarJson(contenido, signal){ // PROMPT y URL: POST + JSON
+  return fetch(N8N_WEBHOOK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tipo_entrada: tipo, contenido }),
+    signal
+  }).then(async r => ({ status: r.status, texto: await r.text() }));
+}
+function enviarArchivo(f, progreso){ // ARCHIVO: POST + multipart/form-data (XMLHttpRequest para medir la subida)
+  return new Promise((ok, fallo) => {
+    const fd = new FormData();
+    fd.append("tipo_entrada", "ARCHIVO");
+    fd.append("archivo", f, f.name);
+    const x = new XMLHttpRequest();
+    x.open("POST", N8N_WEBHOOK_URL);   // sin Content-Type: el navegador genera el boundary
+    x.timeout = TIMEOUT_MS;
+    x.upload.onprogress = e => { if (e.lengthComputable) progreso(Math.round(e.loaded / e.total * 100)); };
+    x.upload.onload = () => progreso(100);
+    x.onload = () => ok({ status: x.status, texto: x.responseText });
+    x.onerror = () => fallo(new Error("red"));
+    x.ontimeout = () => { const e = new Error("tiempo"); e.name = "AbortError"; fallo(e); };
+    x.send(fd);
+  });
+}
+function mensajeEspera(t, pct){
+  const d = el("div", "empty"); d.append(el("span", "spin"), document.createTextNode(t));
+  if (pct !== undefined){ const b = el("div", "bar"), i = document.createElement("i"); i.style.width = pct + "%"; b.append(i); d.append(b); }
+  $("out").replaceChildren(d);
+}
+
+async function analizar(){
+  if (ocupado) return;
+  const entrada = leerEntrada();
+  if (entrada === null) return;
+  if (!N8N_WEBHOOK_URL || N8N_WEBHOOK_URL.startsWith("PEGAR_")){
+    return mostrarError("La página no tiene configurada la URL del servidor.",
+      "Edita index.html y asigna la URL del webhook a la constante N8N_WEBHOOK_URL.");
+  }
+  bloquear(true);
+  const ctl = new AbortController();
+  const timer = tipo === "ARCHIVO" ? null : setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  try {
+    let r;
+    if (tipo === "ARCHIVO"){
+      const ef = await firmaValida(entrada);
+      if (ef){ $("errFile").textContent = ef; return; }
+      estado("", "Subiendo archivo...");
+      mensajeEspera("Subiendo archivo... 0%", 0);
+      r = await enviarArchivo(entrada, p => {
+        if (p < 100) mensajeEspera("Subiendo archivo... " + p + "%", p);
+        else { mensajeEspera("Archivo enviado. Procesando el análisis (puede tardar un par de minutos)..."); estado("", "Procesando..."); }
+      });
+    } else {
+      estado("", "Analizando...");
+      mensajeEspera("Analizando. Puede tardar hasta un par de minutos.");
+      r = await enviarJson(entrada, ctl.signal);
+    }
+    const { status, texto } = r;
+    if (status < 200 || status >= 300){
+      let det = texto.slice(0, 300);
+      try { const j = JSON.parse(texto); det = j.error || j.message || det; } catch {}
+      throw new ErrApp("El servidor respondió con el código " + status + ".", det);
+    }
+    if (!texto.trim()) throw new ErrApp("El servidor recibió la petición, pero no devolvió resultados.",
+      "La respuesta HTTP llegó vacía (código " + status + "). Revisa el nodo Respond to Webhook del Main Controller.");
+    let datos;
+    try { datos = JSON.parse(texto); }
+    catch { throw new ErrApp("La respuesta del servidor no es JSON válido.", texto.slice(0, 300)); }
+    if (Array.isArray(datos)) datos = datos[0];
+    if (!datos || typeof datos !== "object") throw new ErrApp("La respuesta no tiene el formato esperado.", "");
+    const faltan = REQUERIDOS.filter(k => datos[k] === undefined || datos[k] === null || datos[k] === "");
+    if (faltan.length) throw new ErrApp("La respuesta llegó incompleta.",
+      "Campos ausentes: " + faltan.join(", ") + (datos.error || datos.message ? ". Mensaje del servidor: " + (datos.error || datos.message) : ""));
+    mostrarResultado(datos);
+    estado("ok", "Análisis completado");
+  } catch (e) {
+    if (e.name === "AbortError") mostrarError("El análisis superó el tiempo máximo de espera.", "Revisa que n8n y el túnel sigan activos e inténtalo de nuevo.");
+    else if (e instanceof ErrApp) mostrarError(e.message, e.detalle);
+    else mostrarError("No se pudo conectar con el servidor.",
+      "Posibles causas: el túnel de Cloudflare cambió de dirección o está apagado, n8n no está en ejecución, o el navegador bloqueó la respuesta por CORS (el Webhook debe permitir el origen de esta página).");
+  } finally {
+    if (timer) clearTimeout(timer);
+    bloquear(false);
+  }
+}
+$("go").addEventListener("click", analizar);
+
+/* ===== Presentación (siempre con textContent: nada del servidor se interpreta como HTML) ===== */
+function el(tag, cls, txt){ const n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; }
+
+function mostrarError(msg, detalle){
+  const box = el("div", "alert"); box.setAttribute("role", "alert");
+  box.append(el("b", "", msg));
+  if (detalle) box.append(el("small", "", detalle));
+  $("out").replaceChildren(box);
+  estado("bad", "Error en el análisis");
+}
+
+function colorRiesgo(r){
+  const n = String(r).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  if (n.includes("CRIT")) return "var(--crit)";
+  if (n.includes("ALTO")) return "var(--high)";
+  if (n.includes("MEDIO")) return "var(--warn)";
+  if (n.includes("BAJO")) return "var(--ok)";
+  return "var(--muted)";
+}
+
+function mostrarResultado(d){
+  const frag = document.createDocumentFragment();
+  const c = colorRiesgo(d.nivel_riesgo);
+
+  const v = el("div", "verdict");
+  [["Veredicto", d.veredicto], ["Nivel de riesgo", d.nivel_riesgo]].forEach(([k, val]) => {
+    const b = el("div", "badge"); b.style.setProperty("--c", c);
+    b.append(el("span", "", k), el("strong", "", String(val)));
+    v.append(b);
+  });
+  frag.append(v);
+
+  const m = el("div", "meta");
+  [["ID del análisis", d.id_analisis], ["Fecha y hora", d.fecha_hora], ["Tipo de entrada", d.tipo_entrada],
+   ["Modelo de IA", d.modelo_ia], ["Estado de revisión", d.estado_revision], ["Validación estructural", d.estado_validacion]]
+   .forEach(([k, val]) => { if (val === undefined || val === "") return; const x = el("div"); x.append(el("span", "", k), el("p", "", String(val))); m.append(x); });
+  frag.append(m);
+
+  if (d.errores_validacion){
+    const s = el("div", "sec"); s.append(el("h3", "", "Errores de validación"), el("div", "text err", String(d.errores_validacion)));
+    frag.append(s);
+  }
+
+  const sc = el("div", "sec"); sc.append(el("h3", "", "Categorías"));
+  const cats = el("div", "cats");
+  String(d.categorias || "Sin categorías").split(/[,;|]/).map(s => s.trim()).filter(Boolean).forEach(t => cats.append(el("span", "cat", t)));
+  sc.append(cats); frag.append(sc);
+
+  const sr = el("div", "sec"); sr.append(el("h3", "", "Resumen ejecutivo"), el("div", "text", String(d.resumen_ejecutivo)));
+  frag.append(sr);
+
+  const si = el("div", "sec");
+  const head = el("div", "row"); head.append(el("h3", "", "Informe completo"));
+  const cp = el("button", "mini", "Copiar informe"); cp.type = "button";
+  cp.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(String(d.informe_completo)); cp.textContent = "Copiado"; }
+    catch { cp.textContent = "No se pudo copiar"; }
+    setTimeout(() => cp.textContent = "Copiar informe", 1800);
+  });
+  head.append(cp);
+  si.append(head, el("div", "text report", String(d.informe_completo)));
+  frag.append(si);
+
+  $("out").replaceChildren(frag);
+}
+</script>
+</body>
+</html>
