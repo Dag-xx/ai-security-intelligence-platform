@@ -152,10 +152,11 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 20px 2
 
 <script>
 /* ===== CONFIGURACIÓN =====
-   Pega aquí la URL de producción del webhook, pasando por el túnel de Cloudflare.
-   Ejemplo: "https://nombre-aleatorio.trycloudflare.com/webhook/ruta-del-main-controller"
-   Usa la URL del webhook de PRODUCCIÓN (/webhook/...), no la de pruebas (/webhook-test/...). */
-const N8N_WEBHOOK_URL = "https://versus-prisoners-workshop-idol.trycloudflare.com/webhook/prompt-analysis";
+   Pega aquí la dirección del túnel de Cloudflare seguida de /webhook (webhooks de PRODUCCIÓN, nunca /webhook-test).
+   Cada tipo de análisis usa su propia ruta en RUTAS. */
+const N8N_BASE_URL = "https://reverse-introducing-peripherals-pentium.trycloudflare.com/webhook";
+const RUTAS = { PROMPT: "prompt-analysis", URL: "url-analysis", ARCHIVO: "" }; // ARCHIVO: vacío hasta tener su webhook
+const urlDe = t => RUTAS[t] ? N8N_BASE_URL + "/" + RUTAS[t] : "";
 const TIMEOUT_MS = 180000; // 3 minutos: el análisis con IA puede tardar
 
 const CAMPOS = ["id_analisis","fecha_hora","tipo_entrada","veredicto","nivel_riesgo","categorias",
@@ -260,7 +261,7 @@ function leerEntrada(){
 class ErrApp extends Error { constructor(m, d){ super(m); this.detalle = d; } }
 
 function enviarJson(contenido, signal){ // PROMPT y URL: POST + JSON
-  return fetch(N8N_WEBHOOK_URL, {
+  return fetch(urlDe(tipo), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ tipo_entrada: tipo, contenido }),
@@ -273,7 +274,7 @@ function enviarArchivo(f, progreso){ // ARCHIVO: POST + multipart/form-data (XML
     fd.append("tipo_entrada", "ARCHIVO");
     fd.append("archivo", f, f.name);
     const x = new XMLHttpRequest();
-    x.open("POST", N8N_WEBHOOK_URL);   // sin Content-Type: el navegador genera el boundary
+    x.open("POST", urlDe("ARCHIVO"));   // sin Content-Type: el navegador genera el boundary
     x.timeout = TIMEOUT_MS;
     x.upload.onprogress = e => { if (e.lengthComputable) progreso(Math.round(e.loaded / e.total * 100)); };
     x.upload.onload = () => progreso(100);
@@ -293,9 +294,13 @@ async function analizar(){
   if (ocupado) return;
   const entrada = leerEntrada();
   if (entrada === null) return;
-  if (!N8N_WEBHOOK_URL || N8N_WEBHOOK_URL.startsWith("PEGAR_")){
+  if (N8N_BASE_URL.startsWith("PEGAR_")){
     return mostrarError("La página no tiene configurada la URL del servidor.",
-      "Edita index.html y asigna la URL del webhook a la constante N8N_WEBHOOK_URL.");
+      "Edita index.html y asigna la dirección del túnel a la constante N8N_BASE_URL.");
+  }
+  if (!urlDe(tipo)){
+    return mostrarError("Este tipo de análisis todavía no está disponible.",
+      "No hay un webhook configurado para " + tipo + " en RUTAS.");
   }
   bloquear(true);
   const ctl = new AbortController();
@@ -414,4 +419,3 @@ function mostrarResultado(d){
 </script>
 </body>
 </html>
-
