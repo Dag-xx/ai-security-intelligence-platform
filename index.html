@@ -154,7 +154,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;padding:10px 20px 2
 /* ===== CONFIGURACIÓN =====
    Pega aquí la dirección del túnel de Cloudflare seguida de /webhook (webhooks de PRODUCCIÓN, nunca /webhook-test).
    Cada tipo de análisis usa su propia ruta en RUTAS. */
-const N8N_BASE_URL = "https://reverse-introducing-peripherals-pentium.trycloudflare.com/webhook";
+const N8N_BASE_URL = "https://wrapped-hydrogen-oak-acres.trycloudflare.com/webhook";
 const RUTAS = { PROMPT: "prompt-analysis", URL: "url-analysis", ARCHIVO: "" }; // ARCHIVO: vacío hasta tener su webhook
 const urlDe = t => RUTAS[t] ? N8N_BASE_URL + "/" + RUTAS[t] : "";
 const TIMEOUT_MS = 180000; // 3 minutos: el análisis con IA puede tardar
